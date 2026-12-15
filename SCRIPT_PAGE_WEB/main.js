@@ -13,16 +13,37 @@ let S = 1;
 const BASE_H = 400;
 
 let ship = [];
+
 let alien_x = 0;
 let alien_y = 0;
 let alien_r = 140;
 let dx_alien = 0;
 let dy_alien = 0;
-const SPEED = 0.28 * 60;
+let SPEED;
 let speed_aur = 0;
 let person_x = 0;
 let person_y = 260;
 let person_r = 140;
+     
+const display_screen = [
+  400,
+  800,
+  720,
+  1023,
+  1024,
+  2500,
+  1500,
+  3000
+];
+
+const SPEED_screens = {
+  docViewWidth: document.documentElement.clientWidth,
+  docViewHeight: document.documentElement.clientHeight,
+  mobile: 70,
+  tablet: 150,
+  notebook: 80,
+  computer: 350
+};
 
 const colors = [
   "#000000",
@@ -38,15 +59,19 @@ const colors = [
 
 const photos = [
   "../Media/2314481C-E8DF-425E-A25E-C8CC4C204CA2.png",
-  "../Media/29DF7D88-6EEE-49A2-ABA3-B7A63AE007C6.png"
+  "../Media/5C253A24-D731-458E-81A7-BB267ECC0EA0.png",
+  "../Media/CF53C97E-ED5D-40F1-ADC1-598789E2432F.png",
+  "../Media/29DF7D88-6EEE-49A2-ABA3-B7A63AE007C6.png",
+  ""
 ];
 
+const person = new Image();
+person.src = photos[3];
 const alien = new Image();
 alien.src = photos[0];
-const person = new Image();
-person.src = photos[1];
 
 const setDir = (x, y) => { dx_alien = x; dy_alien = y; };
+
 btn_top.onclick = () => setDir(0, -1);
 btn_left.onclick = () => setDir(-1, 0);
 btn_right.onclick = () => setDir(1, 0);
@@ -71,8 +96,8 @@ function makeStars() {
       ship_x: Math.random() * W,
       ship_y: Math.random() * 0.7 * H,
       ship_r: Math.random() * 2 * Math.max(S, 0.8)
-    });
-  };
+});
+};
 };
 
 function resize() {
@@ -88,12 +113,12 @@ function resize() {
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+  alien_x = Math.min(Math.max(0, alien_x * (W / oldW)), W - alien_r);
+  alien_y = Math.min(Math.max(0, alien_y * (H / oldH)), H - alien_r);
+  
   alien_r = person_r = Math.min(Math.round(140 * S), Math.round(W * 0.4), Math.round(H * 0.6));
   person_x = 0;
   person_y = H - person_r;
-
-  alien_x = Math.min(Math.max(0, alien_x * (W / oldW)), W - alien_r);
-  alien_y = Math.min(Math.max(0, alien_y * (H / oldH)), H - alien_r);
   makeStars();
 };
 
@@ -102,7 +127,8 @@ function mou(y, c, a, l) {
   ctx.moveTo(0, H);
   for (let mo = 0; mo < W + 5; mo += 5) {
     ctx.lineTo(mo, y + Math.sin(mo * l) * a);
-  };
+};
+
   ctx.lineTo(W, H);
   ctx.closePath();
   ctx.fillStyle = c;
@@ -110,10 +136,12 @@ function mou(y, c, a, l) {
 };
 
 let last = 0;
+
+let exec = false;
 function skyShip(now) {
   const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
   last = now;
-
+  
   ctx.clearRect(0, 0, W, H);
   const SKY = ctx.createLinearGradient(0, 0, 0, H);
   SKY.addColorStop(0, colors[0]);
@@ -121,13 +149,14 @@ function skyShip(now) {
   SKY.addColorStop(1, colors[0]);
   ctx.fillStyle = SKY;
   ctx.fillRect(0, 0, W, H);
-
+  
+ctx.fillRect(0, 0, W, H);
   ship.forEach((sh) => {
     ctx.beginPath();
     ctx.arc(sh.ship_x, sh.ship_y, sh.ship_r, 0, Math.PI * 2, true);
     ctx.fillStyle = colors[2];
     ctx.fill();
-  });
+});
 
   speed_aur += 0.12 * dt;
   ctx.beginPath();
@@ -136,7 +165,7 @@ function skyShip(now) {
     const yaur = H * 0.25 + Math.sin(aur * 0.01 + speed_aur) * 80 * S;
     if (aur === 0) ctx.moveTo(aur, yaur);
     else ctx.lineTo(aur, yaur);
-  };
+};
   ctx.lineTo(W, H);
   ctx.lineTo(0, H);
   const AUR_G = ctx.createLinearGradient(0, H * 0.2, 0, H);
@@ -155,17 +184,69 @@ function skyShip(now) {
 
   if (alien.complete && alien.naturalWidth) ctx.drawImage(alien, alien_x, alien_y, alien_r, alien_r);
   if (person.complete && person.naturalWidth) ctx.drawImage(person, person_x, person_y, person_r, person_r);
-
+  
   alien_x += dx_alien * SPEED * S * dt;
   alien_y += dy_alien * SPEED * S * dt;
 
   if (alien_y < 0) { alien_y = 0; dy_alien = 0; }
   if (alien_x < 0) { alien_x = 0; dx_alien = 0; }
   if (alien_x + alien_r > W) { alien_x = W - alien_r; }
-  if (alien_y + alien_r > H) { alien_y = H - alien_r; }
-
+  if (alien_y + alien_r > H) {
+    alien_y = H - alien_r; }
+  if(!exec && alien_x + alien_r >= person_x && alien_x <= person_x + person_r && person_y + person_r >= alien_y && person_y <= alien_y + alien_r){
+    exec = true;
+   switch(true){
+    case SPEED_screens.docViewWidth <= display_screen[0] && SPEED_screens.docViewHeight <= display_screen[1]:
+        console.log("MOBILE");
+        break;
+    case SPEED_screens.docViewWidth <= display_screen[2] && SPEED_screens.docViewHeight <= display_screen[3]:
+        console.log("TABLET");
+        break;
+    case SPEED_screens.docViewWidth <= display_screen[4] && SPEED_screens.docViewHeight <= display_screen[5]:
+        console.log("NOTEBOOK");
+        break;
+    case SPEED_screens.docViewWidth <= display_screen[6] && SPEED_screens.docViewHeight <= display_screen[7]:
+        console.log("COMPUTER");
+        break;
+    default:
+        console.log("SEARCH SCREEN");
+        break;
+}
+    alien.src = photos[1];
+    person.src = photos[4];
+   setTimeout(() => {
+    alien.src = photos[2];
+    
+},500);
+}
+  
   requestAnimationFrame(skyShip);
+   
 };
+
+function all_screens() {
+  switch (true) {
+    case SPEED_screens.docViewWidth <= display_screen[0] && SPEED_screens.docViewHeight <= display_screen[1]:
+      console.log("MOBILE - SPEED");
+      SPEED = SPEED_screens.mobile;
+      break;
+    case SPEED_screens.docViewWidth <= display_screen[2] && SPEED_screens.docViewHeight <= display_screen[3]:
+      console.log("TABLET - SPEED");
+      SPEED = SPEED_screens.tablet;
+      break;
+    case SPEED_screens.docViewWidth <= display_screen[4] && SPEED_screens.docViewHeight <= display_screen[5]:
+      console.log("NOTEBOOK - SPEED");
+      SPEED = SPEED_screens.notebook;
+      break;
+    case SPEED_screens.docViewWidth <= display_screen[6] && SPEED_screens.docViewHeight <= display_screen[7]:
+      console.log("COMPUTER - SPEED");
+      SPEED = SPEED_screens.computer;
+    default:
+      console.log("SEARCH DISPLAY SCREEN - SPEED");
+      break;
+};
+};
+setTimeout(10000, all_screens());
 
 resize();
 alien_x = 0;
